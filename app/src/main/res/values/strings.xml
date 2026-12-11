@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Game Live Translator Super</string>
+    <string name="notif_channel_name">Game Live Translator Anti-Freeze</string>
+    <string name="notif_channel_desc">Watchdog Auto-Recovery + Latest-Only Translation Queue</string>
+</resources>

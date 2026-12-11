@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hudRootCard"
+    android:layout_width="345dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_hud_card"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:id="@+id/hudDragBar"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:background="@drawable/bg_hud_topbar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="2dp"
+            android:text="≡"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudGame"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_pill_game_on"
+            android:gravity="center"
+            android:paddingHorizontal="5dp"
+            android:text="● Game"
+            android:textColor="@color/accent_green"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudGameDir"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_pill_dir"
+            android:gravity="center"
+            android:paddingHorizontal="4dp"
+            android:text="EN→ID"
+            android:textColor="@color/accent_cyan"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudMic"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_pill_mic_on"
+            android:gravity="center"
+            android:paddingHorizontal="5dp"
+            android:text="🎙 Mic"
+            android:textColor="#FFFFFF"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudMicDir"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_pill_dir"
+            android:gravity="center"
+            android:paddingHorizontal="4dp"
+            android:text="ID→EN"
+            android:textColor="#C4B5FD"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudRestart"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bg_pill_restart"
+            android:gravity="center"
+            android:paddingHorizontal="4dp"
+            android:text="↻"
+            android:textColor="@color/accent_amber"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHudLatency"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="⚡ STANDBY"
+            android:textColor="@color/accent_green"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudGear"
+            android:layout_width="20dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="2dp"
+            android:gravity="center"
+            android:text="⚙"
+            android:textColor="@color/text_secondary"
+            android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/btnHudMinimize"
+            android:layout_width="18dp"
+            android:layout_height="22dp"
+            android:gravity="center"
+            android:text="—"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudClose"
+            android:layout_width="18dp"
+            android:layout_height="22dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="@color/accent_red"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/hudSettingsDrawer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:background="@drawable/bg_hud_drawer"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvOpacityLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Opasitas: 75%"
+                android:textColor="@color/text_secondary"
+                android:textSize="9.5sp" />
+
+            <SeekBar
+                android:id="@+id/seekHudAlpha"
+                android:layout_width="0dp"
+                android:layout_height="16dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="75" />
+
+            <TextView
+                android:id="@+id/btnOp100"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="100%"
+                android:textColor="@color/text_primary"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/btnOp75"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="75%"
+                android:textColor="@color/accent_cyan"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/btnOp45"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="45%"
+                android:textColor="@color/text_primary"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/btnOp20"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="20%"
+                android:textColor="@color/text_primary"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/btnOp0Text"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="0% Teks"
+                android:textColor="@color/accent_amber"
+                android:textSize="8.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:text="Ukuran:"
+                android:textColor="@color/text_secondary"
+                android:textSize="9.5sp" />
+
+            <TextView
+                android:id="@+id/btnSize1Line"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="1-Baris"
+                android:textColor="@color/text_primary"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/btnSizeSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="Kecil"
+                android:textColor="@color/text_primary"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/btnSizeMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="Sedang"
+                android:textColor="@color/accent_cyan"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/btnSizeWide"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="Lebar"
+                android:textColor="@color/text_primary"
+                android:textSize="9sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnFontCycle"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="6dp"
+                android:text="Font: 14"
+                android:textColor="@color/text_primary"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/chkNaturalMode"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="✓ Natural"
+                android:textColor="@color/accent_cyan"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chkShowOriginal"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="✓ Asli"
+                android:textColor="@color/accent_green"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/chkAutoCopy"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="Copy"
+                android:textColor="@color/text_secondary"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/chkTts"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="5dp"
+                android:text="🔊 TTS"
+                android:textColor="@color/text_secondary"
+                android:textSize="8.5sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnDrawerClear"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:background="@drawable/bg_pill_preset"
+                android:gravity="center"
+                android:paddingHorizontal="6dp"
+                android:text="Hapus"
+                android:textColor="@color/accent_red"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollSubtitleFeed"
+        android:layout_width="match_parent"
+        android:layout_height="145dp"
+        android:layout_marginTop="5dp"
+        android:fadeScrollbars="true"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="2dp">
+
+            <LinearLayout
+                android:id="@+id/feedContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/liveBubbleBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_live_bubble"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvLiveMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="⚡ LIVE · ID → EN"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLiveSrc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#CBD5E1"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLiveDst"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

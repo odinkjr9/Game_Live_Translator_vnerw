@@ -1,0 +1,3 @@
+-keep class com.falah.gametranslator.** { *; }
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
