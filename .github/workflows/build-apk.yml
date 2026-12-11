@@ -1,0 +1,156 @@
+name: Build Game Live Translator Super APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Ensure Android SDK 35
+        run: |
+          set -e
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          echo "Downloading Android command-line tools..."
+          mkdir -p /tmp/cmdtools
+          curl -fsSL --connect-timeout 20 --max-time 60 \
+            "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
+            -o /tmp/cmdtools/tools.zip
+          unzip -q /tmp/cmdtools/tools.zip -d /tmp/cmdtools/extracted
+          mv /tmp/cmdtools/extracted/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+          rm -rf /tmp/cmdtools
+
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          chmod +x "$SDKMANAGER"
+
+          echo "Accepting licenses..."
+          (yes || true) 2>/dev/null | head -n 100 | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+
+          echo "Installing platform-tools, android-35, and build-tools 35.0.0..."
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download and Bundle Vosk EN + ID Models
+        run: |
+          set -e
+          SETTINGS_FILE=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle.kts not found in repository!" >&2
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          ASSETS_DIR="$PROJECT_DIR/app/src/main/assets/models"
+          rm -rf "$ASSETS_DIR"
+          mkdir -p "$ASSETS_DIR" /tmp/vosk_dl
+
+          echo "Downloading English Vosk Model..."
+          curl -fL --retry 3 --retry-delay 3 --connect-timeout 20 --max-time 120 \
+            -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36" \
+            "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip" -o /tmp/vosk_dl/en.zip
+          unzip -tq /tmp/vosk_dl/en.zip
+          unzip -q /tmp/vosk_dl/en.zip -d /tmp/vosk_dl/en_extracted
+          EN_SUBDIR=$(find /tmp/vosk_dl/en_extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          mv "$EN_SUBDIR" "$ASSETS_DIR/en"
+          test -f "$ASSETS_DIR/en/am/final.mdl"
+          echo "SUCCESS: EN Model bundled."
+
+          python3 - << 'PY'
+          import os, re, shutil, urllib.request, zipfile
+
+          assets_dir = ""
+          for root, dirs, files in os.walk("."):
+              if "settings.gradle.kts" in files:
+                  assets_dir = os.path.join(root, "app/src/main/assets/models")
+                  break
+
+          os.makedirs("/tmp/vosk_dl", exist_ok=True)
+          urls = []
+          try:
+              req = urllib.request.Request("https://alphacephei.com/vosk/models", headers={"User-Agent": "Mozilla/5.0"})
+              html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
+              for m in re.findall(r'vosk-model-small-id-[0-9.]+\.zip', html):
+                  u = f"https://alphacephei.com/vosk/models/{m}"
+                  if u not in urls:
+                      urls.append(u)
+          except Exception as e:
+              print("Index check skipped:", e)
+
+          for fallback in [
+              "https://alphacephei.com/vosk/models/vosk-model-small-id-0.4.zip",
+              "https://alphacephei.com/vosk/models/vosk-model-small-id-0.22.zip",
+              "https://huggingface.co/alphacep/vosk-model-small-id-0.4/resolve/main/vosk-model-small-id-0.4.zip",
+              "https://huggingface.co/alphacep/vosk-model-small-id-0.22/resolve/main/vosk-model-small-id-0.22.zip",
+          ]:
+              if fallback not in urls:
+                  urls.append(fallback)
+
+          bundled = False
+          for u in urls:
+              print("Trying Indonesian model URL:", u)
+              zip_path = "/tmp/vosk_dl/id.zip"
+              if os.path.exists(zip_path):
+                  os.remove(zip_path)
+              try:
+                  req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=90) as resp, open(zip_path, "wb") as out:
+                      shutil.copyfileobj(resp, out)
+                  if os.path.getsize(zip_path) > 10_000_000 and zipfile.is_zipfile(zip_path):
+                      extract_dir = "/tmp/vosk_dl/id_extracted"
+                      shutil.rmtree(extract_dir, ignore_errors=True)
+                      with zipfile.ZipFile(zip_path, "r") as zf:
+                          zf.extractall(extract_dir)
+                      subs = [os.path.join(extract_dir, d) for d in os.listdir(extract_dir) if os.path.isdir(os.path.join(extract_dir, d))]
+                      if subs and os.path.isfile(os.path.join(subs[0], "am/final.mdl")):
+                          shutil.move(subs[0], os.path.join(assets_dir, "id"))
+                          print("SUCCESS: ID Model bundled from", u)
+                          bundled = True
+                          break
+              except Exception as e:
+                  print("Mirror failed:", e)
+
+          if not bundled:
+              print("WARNING: Indonesian Vosk zip unavailable on mirror; continuing build with EN model bundled.")
+          PY
+
+          rm -rf /tmp/vosk_dl
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        run: |
+          set -e
+          SETTINGS_FILE=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle.kts not found in repository!" >&2
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          cd "$PROJECT_DIR"
+          echo "sdk.dir=$HOME/android-sdk" > local.properties
+          gradle clean assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game_Live_Translator_Super_APK
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
